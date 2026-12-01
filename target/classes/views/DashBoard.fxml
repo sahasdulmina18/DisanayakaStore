@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane fx:id="mainBorder" prefHeight="600.0" prefWidth="1000.0" style="-fx-background-color: #F3FBF5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lk.ijse.disanayaka_store.controller.DashboardController">
+
+    <left>
+        <VBox prefWidth="200.0" spacing="10.0" style="-fx-background-color: #00552F;">
+
+            <padding>
+                <Insets bottom="12" left="12" right="12" top="15" />
+            </padding>
+
+            <ImageView fitHeight="140.0" fitWidth="191.0" preserveRatio="true">
+                <image>
+                    <Image url="@../images/Disanayaka%20Stores%20Eco%20Management%20Logo-3.png" />
+                </image>
+            </ImageView>
+
+            <Label style="-fx-font-size: 11px; -fx-font-weight: bold;" text="STORE MANAGEMENT" textFill="#B9F6CA" />
+
+            <Separator style="-fx-background-color: #B9F6CA;" />
+
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: transparent;" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="8.0" style="-fx-background-color: #00552F;">
+
+                        <Button fx:id="dashboardBtn" maxWidth="Infinity" onAction="#openDashboard" prefHeight="42" style="-fx-background-color: #32B84A; -fx-background-radius: 8; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;" text="⌂   Dashboard" />
+
+                        <Button fx:id="productsBtn" maxWidth="Infinity" onAction="#openProducts" prefHeight="40" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 14px; -fx-alignment: CENTER-LEFT;" text="▣   Products" />
+
+                        <Button fx:id="inventoryBtn" maxWidth="Infinity" onAction="#openInventory" prefHeight="40" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 14px; -fx-alignment: CENTER-LEFT;" text="▤   Inventory" />
+
+                        <Button fx:id="suppliersBtn" maxWidth="Infinity" onAction="#openSuppliers" prefHeight="40" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 14px; -fx-alignment: CENTER-LEFT;" text="♙   Suppliers" />
+
+                        <Button fx:id="purchasesBtn" maxWidth="Infinity" onAction="#openPurchases" prefHeight="40" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 14px; -fx-alignment: CENTER-LEFT;" text="🛍   Purchases" />
+
+                        <Button fx:id="salesBtn" maxWidth="Infinity" onAction="#openSales" prefHeight="40" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 14px; -fx-alignment: CENTER-LEFT;" text="🛒   Sales" />
+
+                        <Button fx:id="customersBtn" maxWidth="Infinity" onAction="#openCustomers" prefHeight="40" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 14px; -fx-alignment: CENTER-LEFT;" text="♟   Customers" />
+
+                        <Button fx:id="receiptsBtn" maxWidth="Infinity" onAction="#openReceipts" prefHeight="40" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 14px; -fx-alignment: CENTER-LEFT;" text="▤   Receipts" />
+
+                        <Button fx:id="reportsBtn" maxWidth="Infinity" onAction="#openReports" prefHeight="40" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 14px; -fx-alignment: CENTER-LEFT;" text="▥   Reports" />
+
+                        <Button fx:id="userManagementBtn" maxWidth="Infinity" onAction="#openUserManagement" prefHeight="40" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 13px; -fx-alignment: CENTER-LEFT;" text="👤   User Management" />
+
+                        <Button fx:id="settingsBtn" maxWidth="Infinity" onAction="#openSettings" prefHeight="40" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 14px; -fx-alignment: CENTER-LEFT;" text="⚙   Settings" />
+
+                        <Button fx:id="backupRestoreBtn" maxWidth="Infinity" onAction="#openBackupRestore" prefHeight="40" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 12px; -fx-alignment: CENTER-LEFT;" text="💾   Backup &amp; Restore" />
+
+                        <Button fx:id="mySalesBtn" maxWidth="Infinity" onAction="#openMySales" prefHeight="40" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 14px; -fx-alignment: CENTER-LEFT;" text="📊   My Sales" />
+
+                    </VBox>
+                </content>
+            </ScrollPane>
+
+            <Button fx:id="logoutBtn" maxWidth="Infinity" onAction="#logout" prefHeight="42" style="-fx-background-color: #D32F2F; -fx-background-radius: 8; -fx-text-fill: white; -fx-font-size: 14px;" text="⇥   Logout" />
+
+        </VBox>
+    </left>
+   <center>
+      <AnchorPane fx:id="mainPane" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+         <children>
+            <VBox spacing="15" style="-fx-background-color: #F3FBF5;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+               <padding>
+                  <Insets bottom="15" left="20" right="20" top="20" />
+               </padding>
+               <children>
+                  <HBox alignment="CENTER_LEFT">
+                     <children>
+                        <VBox spacing="5">
+                           <children>
+                              <Label style="-fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #064E2B;" text="Welcome Back!" />
+                              <Label style="-fx-font-size: 13px; -fx-text-fill: #777777;" text="Manage your store easily and efficiently." />
+                           </children>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <HBox alignment="CENTER_RIGHT" spacing="8">
+                           <children>
+                              <Label style="-fx-font-size: 25px;" text="👤" />
+                              <VBox alignment="CENTER_LEFT" spacing="3">
+                                 <children>
+                                    <Label fx:id="currentUserLabel" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #064E2B;" text="User Name" />
+                                    <Label fx:id="userRoleLabel" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #777777;" text="OWNER" />
+                                 </children>
+                              </VBox>
+                           </children>
+                        </HBox>
+                        <Region prefWidth="15" />
+                        <Label fx:id="dateLabel" style="-fx-font-size: 12px; -fx-text-fill: #176B3A;" text="24 November 2026" />
+                     </children>
+                  </HBox>
+                  <HBox spacing="10">
+                     <children>
+                        <VBox prefHeight="105" spacing="8" style="-fx-background-color: #DDF7E5; -fx-background-radius: 12;" HBox.hgrow="ALWAYS">
+                           <padding>
+                              <Insets left="12" top="12" />
+                           </padding>
+                           <children>
+                              <HBox alignment="CENTER_LEFT" spacing="8">
+                                 <children>
+                                    <ImageView fitHeight="28" fitWidth="28" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../images/02_grocery_shopping_cart.png" />
+                                       </image>
+                                    </ImageView>
+                                    <Label style="-fx-font-size: 14px; -fx-text-fill: #176B3A;" text="Total Sales" />
+                                 </children>
+                              </HBox>
+                              <Label fx:id="totalSalesLabel" style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #064E2B;" text="Rs. 0.00" />
+                              <Label style="-fx-text-fill: #159447;" text="Sales Summary" />
+                           </children>
+                        </VBox>
+                        <VBox prefHeight="105" spacing="8" style="-fx-background-color: #DDEEFF; -fx-background-radius: 12;" HBox.hgrow="ALWAYS">
+                           <padding>
+                              <Insets left="12" top="12" />
+                           </padding>
+                           <children>
+                              <HBox alignment="CENTER_LEFT" spacing="8">
+                                 <children>
+                                    <ImageView fitHeight="28" fitWidth="28" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../images/05_product_box_icon.png" />
+                                       </image>
+                                    </ImageView>
+                                    <Label style="-fx-font-size: 14px; -fx-text-fill: #14558A;" text="Total Products" />
+                                 </children>
+                              </HBox>
+                              <Label fx:id="totalProductsLabel" style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #123F68;" text="0" />
+                              <Label style="-fx-text-fill: #1478CC;" text="Product Summary" />
+                           </children>
+                        </VBox>
+                        <VBox prefHeight="105" spacing="8" style="-fx-background-color: #FFF0DA; -fx-background-radius: 12;" HBox.hgrow="ALWAYS">
+                           <padding>
+                              <Insets left="12" top="12" />
+                           </padding>
+                           <children>
+                              <HBox alignment="CENTER_LEFT" spacing="8">
+                                 <children>
+                                    <ImageView fitHeight="28" fitWidth="28" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../images/06_customer_group_icon.png" />
+                                       </image>
+                                    </ImageView>
+                                    <Label style="-fx-font-size: 14px; -fx-text-fill: #A66A12;" text="Customers" />
+                                 </children>
+                              </HBox>
+                              <Label fx:id="totalCustomersLabel" style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #704400;" text="0" />
+                              <Label style="-fx-text-fill: #159447;" text="Customer Summary" />
+                           </children>
+                        </VBox>
+                        <VBox prefHeight="105" spacing="8" style="-fx-background-color: #F0E2FF; -fx-background-radius: 12;" HBox.hgrow="ALWAYS">
+                           <padding>
+                              <Insets left="12" top="12" />
+                           </padding>
+                           <children>
+                              <HBox alignment="CENTER_LEFT" spacing="8">
+                                 <children>
+                                    <ImageView fitHeight="28" fitWidth="28" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../images/order.png" />
+                                       </image>
+                                    </ImageView>
+                                    <Label style="-fx-font-size: 14px; -fx-text-fill: #7040A0;" text="Total Orders" />
+                                 </children>
+                              </HBox>
+                              <Label fx:id="totalOrdersLabel" style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #452078;" text="0" />
+                              <Label style="-fx-text-fill: #159447;" text="Order Summary" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+                  <HBox spacing="12" VBox.vgrow="ALWAYS">
+                     <children>
+                        <VBox spacing="10" style="-fx-background-color: white; -fx-background-radius: 12;" HBox.hgrow="ALWAYS">
+                           <padding>
+                              <Insets bottom="15" left="15" right="15" top="15" />
+                           </padding>
+                           <children>
+                              <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #064E2B;" text="Sales Overview" />
+                              <Label style="-fx-font-size: 13px; -fx-text-fill: #777777;" text="Monthly Sales Performance (Last 6 Months)" />
+                              <Region VBox.vgrow="ALWAYS" />
+                              <HBox fx:id="chartContainer" alignment="BOTTOM_CENTER" spacing="18" VBox.vgrow="ALWAYS" />
+                           </children>
+                        </VBox>
+                        <VBox prefWidth="250" spacing="12" style="-fx-background-color: white; -fx-background-radius: 12;">
+                           <padding>
+                              <Insets bottom="15" left="15" right="15" top="15" />
+                           </padding>
+                           <children>
+                              <Label style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #064E2B;" text="Recent Activities" />
+                              <Separator />
+                              <HBox alignment="CENTER_LEFT" spacing="8">
+                                 <children>
+                                    <ImageView fitHeight="28" fitWidth="28" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../images/sale.png" />
+                                       </image>
+                                    </ImageView>
+                                    <VBox spacing="3">
+                                       <children>
+                                          <Label style="-fx-font-size: 13px; -fx-font-weight: bold;" text="Latest Sale" />
+                                          <Label fx:id="lblRecentSale" style="-fx-text-fill: #777777;" text="No sales yet" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+                              <Separator />
+                              <HBox alignment="CENTER_LEFT" spacing="8">
+                                 <children>
+                                    <ImageView fitHeight="28" fitWidth="28" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../images/product-add.png" />
+                                       </image>
+                                    </ImageView>
+                                    <VBox spacing="3">
+                                       <children>
+                                          <Label style="-fx-font-size: 13px; -fx-font-weight: bold;" text="Latest Product" />
+                                          <Label fx:id="lblRecentProduct" style="-fx-text-fill: #777777;" text="No products yet" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+                              <Separator />
+                              <HBox alignment="CENTER_LEFT" spacing="8">
+                                 <children>
+                                    <ImageView fitHeight="28" fitWidth="28" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../images/customer-add.png" />
+                                       </image>
+                                    </ImageView>
+                                    <VBox spacing="3">
+                                       <children>
+                                          <Label style="-fx-font-size: 13px; -fx-font-weight: bold;" text="Latest Customer" />
+                                          <Label fx:id="lblRecentCustomer" style="-fx-text-fill: #777777;" text="No customers yet" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+                              <Separator />
+                              <HBox alignment="CENTER_LEFT" spacing="8">
+                                 <children>
+                                    <ImageView fitHeight="28" fitWidth="28" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../images/order-recent.png" />
+                                       </image>
+                                    </ImageView>
+                                    <VBox spacing="3">
+                                       <children>
+                                          <Label style="-fx-font-size: 13px; -fx-font-weight: bold;" text="Latest Order" />
+                                          <Label fx:id="lblRecentOrder" style="-fx-text-fill: #777777;" text="No orders yet" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+                  <HBox alignment="CENTER" prefHeight="45" style="-fx-background-color: #006B3C; -fx-background-radius: 10;">
+                     <children>
+                        <Label text="DISANAYAKA STORES  |  Your One Stop Shopping Destination" textFill="WHITE">
+                           <font>
+                              <Font name="System Bold" size="14" />
+                           </font>
+                        </Label>
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+         </children>
+      </AnchorPane>
+   </center>
+
+</BorderPane>

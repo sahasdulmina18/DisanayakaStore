@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane fx:id="mainPane" prefHeight="600.0" prefWidth="1000.0" style="-fx-background-color: #0d4f2b;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lk.ijse.disanayaka_store.controller.LogingController">
+   <children>
+
+      <!-- Full-screen background image -->
+      <ImageView fx:id="bgImage" fitHeight="784.0" fitWidth="1391.0" pickOnBounds="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <image>
+            <Image url="@../images/Fresh%20Market,%20Good%20Mood.png" />
+         </image>
+      </ImageView>
+
+      <!-- Keeps the login card centred horizontally, below the logo in the background image -->
+      <StackPane alignment="BOTTOM_CENTER" pickOnBounds="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <padding>
+            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+         </padding>
+         <children>
+
+            <!-- Login card -->
+            <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="420.0" prefWidth="440.0" style="-fx-background-color: rgba(255, 255, 255, 0.96); -fx-background-radius: 24; -fx-border-color: #E2ECE6; -fx-border-radius: 24; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 30, 0, 0, 10);">
+               <children>
+
+                  <!-- Decorations (clipped so they follow the card's rounded corners) -->
+                  <AnchorPane mouseTransparent="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                     <clip>
+                        <Rectangle arcHeight="48.0" arcWidth="48.0" height="420.0" width="440.0" />
+                     </clip>
+                     <children>
+                        <ImageView fitHeight="90.0" fitWidth="130.0" pickOnBounds="true" preserveRatio="true" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                           <image>
+                              <Image url="@../images/clipboard_2026-11-15_14-51.png" />
+                           </image>
+                        </ImageView>
+                        <ImageView fitHeight="85.0" fitWidth="165.0" pickOnBounds="true" preserveRatio="true" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="0.0">
+                           <image>
+                              <Image url="@../images/03_green_leaf_decoration.png" />
+                           </image>
+                        </ImageView>
+                     </children>
+                  </AnchorPane>
+
+                  <!-- Form -->
+                  <VBox alignment="TOP_CENTER" spacing="16.0" AnchorPane.bottomAnchor="36.0" AnchorPane.leftAnchor="40.0" AnchorPane.rightAnchor="40.0" AnchorPane.topAnchor="36.0">
+                     <children>
+
+                        <!-- Title + subtitle -->
+                        <VBox alignment="CENTER" spacing="4.0">
+                           <children>
+                              <HBox alignment="CENTER" spacing="8.0">
+                                 <children>
+                                    <Label text="Welcome" textFill="#0d4f2b">
+                                       <font>
+                                          <Font name="System Bold" size="36.0" />
+                                       </font>
+                                    </Label>
+                                    <Label text="Back!" textFill="#1b8a3d">
+                                       <font>
+                                          <Font name="System Bold" size="36.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </HBox>
+                              <Label text="Login to your account to continue" textFill="#4a5568">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Label>
+                           </children>
+                           <VBox.margin>
+                              <Insets bottom="6.0" />
+                           </VBox.margin>
+                        </VBox>
+
+                        <!-- Username -->
+                        <HBox alignment="CENTER_LEFT" minHeight="52.0" prefHeight="52.0" spacing="12.0" style="-fx-background-color: #F6FAF7; -fx-border-color: #D5E3DA; -fx-border-radius: 12; -fx-background-radius: 12; -fx-border-width: 1.5; -fx-padding: 0 15 0 15;">
+                           <children>
+                              <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
+                                 <image>
+                                    <Image url="@../images/clipboard_2026-11-15_14-53.png" />
+                                 </image>
+                              </ImageView>
+                              <TextField fx:id="getUserName" promptText="Username" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-border-width: 0; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; -fx-font-size: 16; -fx-text-fill: #1E293B; -fx-prompt-text-fill: #64748B;" HBox.hgrow="ALWAYS" />
+                           </children>
+                        </HBox>
+
+                        <!-- Password -->
+                        <HBox alignment="CENTER_LEFT" minHeight="52.0" prefHeight="52.0" spacing="12.0" style="-fx-background-color: #F6FAF7; -fx-border-color: #D5E3DA; -fx-border-radius: 12; -fx-background-radius: 12; -fx-border-width: 1.5; -fx-padding: 0 15 0 15;">
+                           <children>
+                              <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
+                                 <image>
+                                    <Image url="@../images/clipboard_2026-11-15_14-55.png" />
+                                 </image>
+                              </ImageView>
+                              <StackPane HBox.hgrow="ALWAYS">
+                                 <children>
+                                    <PasswordField fx:id="getPassword" promptText="Password" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-border-width: 0; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; -fx-font-size: 16; -fx-text-fill: #1E293B; -fx-prompt-text-fill: #64748B;" />
+                                    <TextField fx:id="getPasswordText" managed="false" promptText="Password" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-border-width: 0; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; -fx-font-size: 16; -fx-text-fill: #1E293B; -fx-prompt-text-fill: #64748B;" visible="false" />
+                                 </children>
+                              </StackPane>
+                              <ImageView fx:id="eyeIcon" fitHeight="22.0" fitWidth="22.0" onMouseClicked="#togglePassword" opacity="0.55" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+                                 <image>
+                                    <Image url="@../images/eye-off.png" />
+                                 </image>
+                              </ImageView>
+                           </children>
+                        </HBox>
+
+                        <!-- Login button (Enter key also triggers it) -->
+                        <Button fx:id="logingBtn" defaultButton="true" graphicTextGap="12.0" maxWidth="Infinity" minHeight="52.0" mnemonicParsing="false" onAction="#clickLog" prefHeight="52.0" style="-fx-background-color: linear-gradient(to right, #156534, #1b8a3d); -fx-background-radius: 12; -fx-cursor: hand; -fx-effect: dropshadow(gaussian, rgba(21, 101, 52, 0.35), 12, 0, 0, 4);" text="Login" textFill="WHITE">
+                           <font>
+                              <Font name="System Bold" size="19.0" />
+                           </font>
+                           <graphic>
+                              <ImageView fitHeight="28.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                                 <image>
+                                    <Image url="@../images/clipboard_2026-11-15_14-58.png" />
+                                 </image>
+                              </ImageView>
+                           </graphic>
+                           <VBox.margin>
+                              <Insets top="6.0" />
+                           </VBox.margin>
+                        </Button>
+
+                        <!-- Forgot password -->
+                        <Hyperlink fx:id="forgetPassword" onAction="#clickForgotPassword" style="-fx-text-fill: #0D4F2B; -fx-border-color: transparent;" text="Forgot Password?" underline="true">
+                           <font>
+                              <Font name="System Bold" size="14.0" />
+                           </font>
+                        </Hyperlink>
+
+                     </children>
+                  </VBox>
+               </children>
+            </AnchorPane>
+
+         </children>
+      </StackPane>
+   </children>
+</AnchorPane>
