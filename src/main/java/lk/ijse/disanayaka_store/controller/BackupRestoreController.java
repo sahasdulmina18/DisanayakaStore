@@ -34,7 +34,7 @@ public class BackupRestoreController implements Initializable {
 
     private final String DB_NAME = "disanayaka_stores";
     private final String DB_USER = "root";
-    private final String DB_PASSWORD = "your_password"; // password nathnam "" danna
+    private final String DB_PASSWORD = "12345"; 
 
     @FXML
     private Label lblDate;

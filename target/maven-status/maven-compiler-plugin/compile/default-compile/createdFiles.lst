@@ -9,8 +9,10 @@ lk\ijse\disanayaka_store\Disanayaka_store.class
 lk\ijse\disanayaka_store\controller\SalesController.class
 lk\ijse\disanayaka_store\controller\BackupRestoreController.class
 lk\ijse\disanayaka_store\model\tables\UserTbl.class
+lk\ijse\disanayaka_store\controller\ForgotPasswordController.class
 lk\ijse\disanayaka_store\controller\ProductController.class
 lk\ijse\disanayaka_store\model\tables\ProductTbl.class
+lk\ijse\disanayaka_store\controller\ForgotPasswordController$1.class
 lk\ijse\disanayaka_store\model\Supplier.class
 lk\ijse\disanayaka_store\controller\ReportController.class
 lk\ijse\disanayaka_store\model\User.class
