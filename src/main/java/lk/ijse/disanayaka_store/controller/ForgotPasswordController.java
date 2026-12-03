@@ -41,16 +41,36 @@ public class ForgotPasswordController implements Initializable {
     private final String SENDER_EMAIL = "sahasdulmina18@gmail.com";
     private final String APP_PASSWORD = "fztjshycwoaetjpg";
 
-    @FXML private AnchorPane mainPane;
-    @FXML private ImageView bgImage;
-    @FXML private TextField txtUsername;
-    @FXML private Button btnSendOtp;
-    @FXML private Label lblOtpStatus;
-    @FXML private TextField txtOtp;
-    @FXML private Button btnVerifyOtp;
-    @FXML private PasswordField txtNewPassword;
-    @FXML private PasswordField txtConfirmPassword;
-    @FXML private Button btnResetPassword;
+    @FXML
+    private AnchorPane mainPane;
+    
+    @FXML 
+    private ImageView bgImage;
+    
+    @FXML 
+    private TextField txtUsername;
+    
+    @FXML 
+    private Button btnSendOtp;
+    
+    @FXML 
+    private Label lblOtpStatus;
+    
+    @FXML 
+    private TextField txtOtp;
+    
+    @FXML
+    private Button btnVerifyOtp;
+    
+    @FXML 
+    private PasswordField txtNewPassword;
+    
+    @FXML 
+    private PasswordField txtConfirmPassword;
+    
+    @FXML 
+    private Button btnResetPassword;
+    
 
     private String generatedOtp;
     private LocalDateTime otpExpiry;
@@ -80,7 +100,6 @@ public class ForgotPasswordController implements Initializable {
         try {
             Connection con = DBConnection.getInstance().getConnection();
 
-            // 1. Check active user exists
             String userSql = "SELECT user_id FROM users WHERE username = ? AND status = 'ACTIVE'";
             PreparedStatement pstmUser = con.prepareStatement(userSql);
             pstmUser.setString(1, username);
@@ -89,8 +108,7 @@ public class ForgotPasswordController implements Initializable {
                 showAlert(Alert.AlertType.ERROR, "Error", "Active user not found for username: " + username);
                 return;
             }
-
-            // 2. Get Owner email from database
+            
             String ownerSql = "SELECT email FROM users WHERE role = 'OWNER' AND status = 'ACTIVE' AND email IS NOT NULL AND email <> '' LIMIT 1";
             PreparedStatement pstmOwner = con.prepareStatement(ownerSql);
             ResultSet rsOwner = pstmOwner.executeQuery();
@@ -100,8 +118,7 @@ public class ForgotPasswordController implements Initializable {
             }
 
             String ownerEmail = rsOwner.getString("email").trim();
-
-            // 3. Generate 6-digit OTP (valid for 5 minutes)
+            
             generatedOtp = String.valueOf(100000 + new Random().nextInt(900000));
             otpExpiry = LocalDateTime.now().plusMinutes(5);
             otpVerified = false;
@@ -111,7 +128,7 @@ public class ForgotPasswordController implements Initializable {
             lblOtpStatus.setStyle("-fx-font-size: 12px; -fx-text-fill: #168bd0;");
             lblOtpStatus.setText("Sending OTP to owner's email...");
 
-            // 4. Send email in background thread
+          
             new Thread(() -> {
                 try {
                     sendOtpEmail(ownerEmail, username, generatedOtp);
@@ -160,7 +177,7 @@ public class ForgotPasswordController implements Initializable {
             return;
         }
 
-        // OTP Verified -> unlock password fields
+        
         otpVerified = true;
         txtUsername.setDisable(true);
         btnSendOtp.setDisable(true);
