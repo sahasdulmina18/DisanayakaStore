@@ -1,25 +1,40 @@
-
 package lk.ijse.disanayaka_store.controller;
 
-import java.io.File;
-import java.io.IOException;
-import java.net.URL;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.ResourceBundle;
-
+import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.FileChooser;
-import javafx.stage.Window;
+import lk.ijse.disanayaka_store.db.DBConnection;
+import lk.ijse.disanayaka_store.model.tables.BackupLogTbl;
+
+import java.io.File;
+import java.net.URL;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
 
 public class BackupRestoreController implements Initializable {
+
+    private final String DB_NAME = "disanayaka_stores";
+    private final String DB_USER = "root";
+    private final String DB_PASSWORD = "your_password"; // password nathnam "" danna
 
     @FXML
     private Label lblDate;
@@ -28,432 +43,232 @@ public class BackupRestoreController implements Initializable {
     private TextField txtBackupPath;
 
     @FXML
-    private TextArea txtLog;
-
-    @FXML
     private TextField txtRestorePath;
 
-    // Database Details
-    private final String DB_NAME = "disanayaka_stores";
-    private final String DB_USER = "root";
-    private final String DB_PASSWORD = "12345";
+    @FXML
+    private TableView<BackupLogTbl> tblLog;
+
+    @FXML
+    private TableColumn<BackupLogTbl, Integer> colId;
+
+    @FXML
+    private TableColumn<BackupLogTbl, String> colFile;
+
+    @FXML
+    private TableColumn<BackupLogTbl, String> colDate;
+
+    @FXML
+    private TableColumn<BackupLogTbl, String> colTime;
+
+    @FXML
+    private TableColumn<BackupLogTbl, String> colDoneBy;
+
+    @FXML
+    private TableColumn<BackupLogTbl, String> colStatus;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd MMM yyyy");
+        lblDate.setText(LocalDate.now().format(dateFormat));
 
-        // Display Current Date
-        lblDate.setText(
-                LocalDate.now().format(
-                        DateTimeFormatter.ofPattern("dd MMM yyyy")
-                )
-        );
+        colId.setCellValueFactory(new PropertyValueFactory<>("logId"));
+        colFile.setCellValueFactory(new PropertyValueFactory<>("fileName"));
+        colDate.setCellValueFactory(new PropertyValueFactory<>("logDate"));
+        colTime.setCellValueFactory(new PropertyValueFactory<>("logTime"));
+        colDoneBy.setCellValueFactory(new PropertyValueFactory<>("doneBy"));
+        colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
 
-        // Initial Log
-        txtLog.appendText(
-                "====================================\n"
-                + " DISANAYAKA STORES DATABASE MANAGER\n"
-                + "====================================\n"
-                + "Database : " + DB_NAME + "\n"
-                + "Status   : System Ready\n"
-                + "====================================\n\n"
-        );
+        loadLogs();
     }
 
-    // Browse Backup Location
     @FXML
     void clickBrowseBackup(ActionEvent event) {
-
         FileChooser chooser = new FileChooser();
+        chooser.setTitle("Save Backup File");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("SQL Files", "*.sql"));
+        chooser.setInitialFileName("disanayaka_stores_" + LocalDate.now() + ".sql");
 
-        chooser.setTitle("Select Backup Location");
-
-        chooser.setInitialFileName(
-                "disanayaka_stores_backup.sql"
-        );
-
-        chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter(
-                        "SQL Files", "*.sql"
-                )
-        );
-
-        File file = chooser.showSaveDialog(getWindow());
-
+        File file = chooser.showSaveDialog(txtBackupPath.getScene().getWindow());
         if (file != null) {
-
-            String path = file.getAbsolutePath();
-
-            if (!path.toLowerCase().endsWith(".sql")) {
-                path += ".sql";
-            }
-
-            txtBackupPath.setText(path);
-
-            txtLog.appendText(
-                    "Backup Location Selected:\n"
-                    + path + "\n\n"
-            );
+            txtBackupPath.setText(file.getAbsolutePath());
         }
     }
 
-    // Create Database Backup
     @FXML
     void clickBackupNow(ActionEvent event) {
-
-        String path = txtBackupPath.getText();
-
-        if (path == null || path.trim().isEmpty()) {
-
-            showAlert(
-                    Alert.AlertType.WARNING,
-                    "Warning",
-                    "Please select backup location!"
-            );
-
+        String path = txtBackupPath.getText().trim();
+        if (path.isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Warning", "Please select a backup location first.");
             return;
         }
 
         File backupFile = new File(path);
 
-        File parent = backupFile.getAbsoluteFile().getParentFile();
+        new Thread(() -> {
+            try {
+                List<String> cmd = new ArrayList<>();
+                cmd.add("mysqldump");
+                cmd.add("-u" + DB_USER);
+                if (!DB_PASSWORD.isEmpty()) {
+                    cmd.add("-p" + DB_PASSWORD);
+                }
+                cmd.add(DB_NAME);
+                cmd.add("-r");
+                cmd.add(backupFile.getAbsolutePath());
 
-        if (parent == null || !parent.exists()) {
+                ProcessBuilder pb = new ProcessBuilder(cmd);
+                Process process = pb.start();
+                int result = process.waitFor();
 
-            showAlert(
-                    Alert.AlertType.ERROR,
-                    "Invalid Location",
-                    "Selected folder does not exist!"
-            );
+                Platform.runLater(() -> {
+                    if (result == 0) {
+                        saveLog(backupFile.getName(), "Backup Success");
+                        loadLogs();
+                        txtBackupPath.clear();
+                        showAlert(Alert.AlertType.INFORMATION, "Success", "Database backup completed!");
+                    } else {
+                        saveLog(backupFile.getName(), "Backup Failed");
+                        loadLogs();
+                        showAlert(Alert.AlertType.ERROR, "Failed", "Backup failed. Check MySQL username or password.");
+                    }
+                });
 
-            return;
-        }
-
-        if (backupFile.exists()) {
-
-            Alert confirm = new Alert(
-                    Alert.AlertType.CONFIRMATION
-            );
-
-            confirm.setTitle("Confirm Backup");
-            confirm.setHeaderText("File Already Exists");
-            confirm.setContentText(
-                    "Do you want to replace the existing backup?"
-            );
-
-            if (confirm.showAndWait().orElse(ButtonType.CANCEL)
-                    != ButtonType.OK) {
-                return;
+            } catch (Exception e) {
+                e.printStackTrace();
+                Platform.runLater(() -> {
+                    saveLog(backupFile.getName(), "Backup Failed");
+                    loadLogs();
+                    showAlert(Alert.AlertType.ERROR, "Error", e.getMessage());
+                });
             }
-        }
-
-        File errorFile = new File(path + ".log");
-
-        try {
-
-            txtLog.appendText(
-                    "Starting Database Backup...\n"
-            );
-
-            ProcessBuilder builder = new ProcessBuilder(
-                    "mysqldump",
-                    "--host=localhost",
-                    "--port=3306",
-                    "--user=" + DB_USER,
-                    "--single-transaction",
-                    "--routines",
-                    "--triggers",
-                    "--databases",
-                    DB_NAME
-            );
-
-            // Set Password Without Putting It In Command Arguments
-            builder.environment().put(
-                    "MYSQL_PWD",
-                    DB_PASSWORD
-            );
-
-            builder.redirectOutput(backupFile);
-            builder.redirectError(errorFile);
-
-            Process process = builder.start();
-
-            int result = process.waitFor();
-
-            if (result == 0
-                    && backupFile.exists()
-                    && backupFile.length() > 0) {
-
-                txtLog.appendText(
-                        "------------------------------------\n"
-                        + "BACKUP SUCCESSFUL!\n"
-                        + "Database : " + DB_NAME + "\n"
-                        + "File     : " + path + "\n"
-                        + "------------------------------------\n\n"
-                );
-
-                showAlert(
-                        Alert.AlertType.INFORMATION,
-                        "Backup Successful",
-                        "Database Backup Created Successfully!"
-                );
-
-            } else {
-
-                String error = readError(errorFile);
-
-                backupFile.delete();
-
-                txtLog.appendText(
-                        "BACKUP FAILED!\n"
-                        + error + "\n\n"
-                );
-
-                showAlert(
-                        Alert.AlertType.ERROR,
-                        "Backup Failed",
-                        error
-                );
-            }
-
-            errorFile.delete();
-
-        } catch (IOException e) {
-
-            txtLog.appendText(
-                    "Backup Error: " + e.getMessage() + "\n\n"
-            );
-
-            showAlert(
-                    Alert.AlertType.ERROR,
-                    "Backup Error",
-                    "MySQL mysqldump command was not found.\n"
-                    + "Check MySQL installation and PATH."
-            );
-
-        } catch (InterruptedException e) {
-
-            Thread.currentThread().interrupt();
-
-            txtLog.appendText(
-                    "Backup operation interrupted!\n\n"
-            );
-
-            showAlert(
-                    Alert.AlertType.ERROR,
-                    "Interrupted",
-                    "Backup operation was interrupted."
-            );
-        }
+        }).start();
     }
 
-    // Browse Restore File
     @FXML
     void clickBrowseRestore(ActionEvent event) {
-
         FileChooser chooser = new FileChooser();
+        chooser.setTitle("Select Backup File");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("SQL Files", "*.sql"));
 
-        chooser.setTitle("Select SQL Backup File");
-
-        chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter(
-                        "SQL Files", "*.sql"
-                )
-        );
-
-        File file = chooser.showOpenDialog(getWindow());
-
+        File file = chooser.showOpenDialog(txtRestorePath.getScene().getWindow());
         if (file != null) {
-
-            txtRestorePath.setText(
-                    file.getAbsolutePath()
-            );
-
-            txtLog.appendText(
-                    "Restore File Selected:\n"
-                    + file.getAbsolutePath() + "\n\n"
-            );
+            txtRestorePath.setText(file.getAbsolutePath());
         }
     }
 
-    // Restore Database
     @FXML
     void clickRestoreNow(ActionEvent event) {
-
-        String path = txtRestorePath.getText();
-
-        if (path == null || path.trim().isEmpty()) {
-
-            showAlert(
-                    Alert.AlertType.WARNING,
-                    "Warning",
-                    "Please select SQL backup file!"
-            );
-
+        String path = txtRestorePath.getText().trim();
+        if (path.isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Warning", "Please select an SQL file to restore.");
             return;
         }
 
-        File restoreFile = new File(path);
-
-        if (!restoreFile.exists()
-                || !restoreFile.isFile()
-                || !restoreFile.getName().toLowerCase().endsWith(".sql")
-                || restoreFile.length() == 0) {
-
-            showAlert(
-                    Alert.AlertType.ERROR,
-                    "Invalid File",
-                    "Please select a valid SQL backup file!"
-            );
-
+        File sqlFile = new File(path);
+        if (!sqlFile.exists()) {
+            showAlert(Alert.AlertType.ERROR, "Error", "Selected file does not exist.");
             return;
         }
 
-        // Confirmation Before Restore
-        Alert confirm = new Alert(
-                Alert.AlertType.CONFIRMATION
-        );
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Are you sure? Current data in " + DB_NAME + " will be replaced.",
+                ButtonType.YES, ButtonType.NO);
+        confirm.setTitle("Confirm Restore");
+        confirm.setHeaderText(null);
+        confirm.showAndWait();
 
-        confirm.setTitle("Confirm Database Restore");
-        confirm.setHeaderText("Database Restore Warning!");
-
-        confirm.setContentText(
-                "Restoring may overwrite existing database data.\n\n"
-                + "Make sure you have a current backup.\n\n"
-                + "Do you want to continue?"
-        );
-
-        if (confirm.showAndWait().orElse(ButtonType.CANCEL)
-                != ButtonType.OK) {
-
+        if (confirm.getResult() != ButtonType.YES) {
             return;
         }
 
-        File errorFile = new File(path + ".restore.log");
+        new Thread(() -> {
+            try {
+                List<String> cmd = new ArrayList<>();
+                cmd.add("mysql");
+                cmd.add("-u" + DB_USER);
+                if (!DB_PASSWORD.isEmpty()) {
+                    cmd.add("-p" + DB_PASSWORD);
+                }
+                cmd.add(DB_NAME);
 
-        try {
+                ProcessBuilder pb = new ProcessBuilder(cmd);
+                pb.redirectInput(sqlFile);
+                Process process = pb.start();
+                int result = process.waitFor();
 
-            txtLog.appendText(
-                    "Starting Database Restore...\n"
-            );
+                Platform.runLater(() -> {
+                    if (result == 0) {
+                        saveLog(sqlFile.getName(), "Restore Success");
+                        loadLogs();
+                        txtRestorePath.clear();
+                        showAlert(Alert.AlertType.INFORMATION, "Success", "Database restored successfully!");
+                    } else {
+                        saveLog(sqlFile.getName(), "Restore Failed");
+                        loadLogs();
+                        showAlert(Alert.AlertType.ERROR, "Failed", "Restore failed. Check MySQL username or password.");
+                    }
+                });
 
-            ProcessBuilder builder = new ProcessBuilder(
-                    "mysql",
-                    "--host=localhost",
-                    "--port=3306",
-                    "--user=" + DB_USER
-            );
-
-            builder.environment().put(
-                    "MYSQL_PWD",
-                    DB_PASSWORD
-            );
-
-            builder.redirectInput(restoreFile);
-            builder.redirectError(errorFile);
-
-            Process process = builder.start();
-
-            int result = process.waitFor();
-
-            if (result == 0) {
-
-                txtLog.appendText(
-                        "------------------------------------\n"
-                        + "RESTORE SUCCESSFUL!\n"
-                        + "Database : " + DB_NAME + "\n"
-                        + "File     : " + path + "\n"
-                        + "------------------------------------\n\n"
-                );
-
-                showAlert(
-                        Alert.AlertType.INFORMATION,
-                        "Restore Successful",
-                        "Database Restored Successfully!"
-                );
-
-            } else {
-
-                String error = readError(errorFile);
-
-                txtLog.appendText(
-                        "RESTORE FAILED!\n"
-                        + error + "\n\n"
-                );
-
-                showAlert(
-                        Alert.AlertType.ERROR,
-                        "Restore Failed",
-                        error
-                );
+            } catch (Exception e) {
+                e.printStackTrace();
+                Platform.runLater(() -> {
+                    saveLog(sqlFile.getName(), "Restore Failed");
+                    loadLogs();
+                    showAlert(Alert.AlertType.ERROR, "Error", e.getMessage());
+                });
             }
-
-            errorFile.delete();
-
-        } catch (IOException e) {
-
-            txtLog.appendText(
-                    "Restore Error: " + e.getMessage() + "\n\n"
-            );
-
-            showAlert(
-                    Alert.AlertType.ERROR,
-                    "Restore Error",
-                    "MySQL command was not found.\n"
-                    + "Check MySQL installation and PATH."
-            );
-
-        } catch (InterruptedException e) {
-
-            Thread.currentThread().interrupt();
-
-            txtLog.appendText(
-                    "Restore operation interrupted!\n\n"
-            );
-
-            showAlert(
-                    Alert.AlertType.ERROR,
-                    "Interrupted",
-                    "Restore operation was interrupted."
-            );
-        }
+        }).start();
     }
 
-    // Read Error File
-    private String readError(File file) {
+    private void loadLogs() {
+        ObservableList<BackupLogTbl> list = FXCollections.observableArrayList();
+        String sql = "SELECT * FROM backup_log ORDER BY log_id DESC";
 
         try {
+            Connection con = DBConnection.getInstance().getConnection();
+            PreparedStatement pstm = con.prepareStatement(sql);
+            ResultSet rst = pstm.executeQuery();
 
-            return new String(
-                    java.nio.file.Files.readAllBytes(
-                            file.toPath()
-                    )
-            );
-
-        } catch (IOException e) {
-
-            return "Unable to read error log: "
-                    + e.getMessage();
+            while (rst.next()) {
+                list.add(new BackupLogTbl(
+                        rst.getInt("log_id"),
+                        rst.getString("file_name"),
+                        rst.getString("log_date"),
+                        rst.getString("log_time"),
+                        rst.getString("done_by"),
+                        rst.getString("status")
+                ));
+            }
+            tblLog.setItems(list);
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
     }
 
-    // Get Current Window
-    private Window getWindow() {
+    private void saveLog(String fileName, String status) {
+        String sql = "INSERT INTO backup_log (file_name, log_date, log_time, done_by, status) VALUES (?, ?, ?, ?, ?)";
+        String date = LocalDate.now().toString();
+        String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
 
-        return txtLog.getScene().getWindow();
+        try {
+            Connection con = DBConnection.getInstance().getConnection();
+            PreparedStatement pstm = con.prepareStatement(sql);
+            pstm.setString(1, fileName);
+            pstm.setString(2, date);
+            pstm.setString(3, time);
+            pstm.setString(4, "Admin");
+            pstm.setString(5, status);
+            pstm.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 
-    // Display Alert
-    private void showAlert(
-            Alert.AlertType type,
-            String title,
-            String message) {
-
+    private void showAlert(Alert.AlertType type, String title, String msg) {
         Alert alert = new Alert(type);
-
         alert.setTitle(title);
         alert.setHeaderText(null);
-        alert.setContentText(message);
-
+        alert.setContentText(msg);
         alert.showAndWait();
     }
 }
