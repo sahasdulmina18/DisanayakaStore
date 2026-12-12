@@ -21,6 +21,7 @@ lk\ijse\disanayaka_store\controller\CustomerController.class
 lk\ijse\disanayaka_store\model\Product.class
 lk\ijse\disanayaka_store\model\tables\PurchaseCartTbl.class
 lk\ijse\disanayaka_store\controller\SettingsController.class
+lk\ijse\disanayaka_store\util\ReportUtil.class
 lk\ijse\disanayaka_store\controller\LogingController.class
 lk\ijse\disanayaka_store\controller\DashboardController.class
 lk\ijse\disanayaka_store\model\tables\ReceiptTbl.class

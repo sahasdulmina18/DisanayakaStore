@@ -1,0 +1,153 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.3 -->
+<jasperReport name="stock_report" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a1b2c3d4-1004-4000-8000-000000000001">
+	<parameter name="STORE_NAME" class="java.lang.String">
+		<defaultValueExpression><![CDATA["DISANAYAKA STORES"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="STORE_ADDRESS" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Main Street, Disanayaka Stores"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="STORE_CONTACT" class="java.lang.String">
+		<defaultValueExpression><![CDATA["011-0000000"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CURRENCY" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Rs."]]></defaultValueExpression>
+	</parameter>
+	<query language="sql"><![CDATA[
+		SELECT COALESCE(NULLIF(p.barcode, ''), CONCAT('PRD-', LPAD(p.product_id, 3, '0'))) AS sku,
+		       p.product_name,
+		       c.category_name,
+		       p.buying_price,
+		       p.selling_price,
+		       p.quantity,
+		       p.reorder_level,
+		       (p.buying_price * p.quantity) AS stock_value,
+		       CASE
+		           WHEN p.quantity = 0 THEN 'Out of Stock'
+		           WHEN p.quantity <= p.reorder_level THEN 'Low Stock'
+		           ELSE 'Healthy'
+		       END AS stock_status
+		FROM products p
+		JOIN categories c ON p.category_id = c.category_id
+		ORDER BY p.quantity ASC, p.product_name ASC
+	]]></query>
+	<field name="sku" class="java.lang.String"/>
+	<field name="product_name" class="java.lang.String"/>
+	<field name="category_name" class="java.lang.String"/>
+	<field name="buying_price" class="java.math.BigDecimal"/>
+	<field name="selling_price" class="java.math.BigDecimal"/>
+	<field name="quantity" class="java.lang.Integer"/>
+	<field name="reorder_level" class="java.lang.Integer"/>
+	<field name="stock_value" class="java.math.BigDecimal"/>
+	<field name="stock_status" class="java.lang.String"/>
+	<variable name="SUM_UNITS" calculation="Sum" class="java.lang.Integer">
+		<expression><![CDATA[$F{quantity}]]></expression>
+	</variable>
+	<variable name="SUM_VALUE" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{stock_value}]]></expression>
+	</variable>
+	<background splitType="Stretch"/>
+	<title height="68" splitType="Stretch">
+		<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000101" x="0" y="6" width="555" height="34" forecolor="#1B8A3D" fontSize="22.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{STORE_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000102" x="0" y="42" width="555" height="18" forecolor="#4A5568" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{STORE_ADDRESS} + "  |  Tel: " + $P{STORE_CONTACT}]]></expression>
+		</element>
+	</title>
+	<pageHeader height="42" splitType="Stretch">
+		<element kind="staticText" uuid="a1b2c3d4-1004-4000-8000-000000000201" x="147" y="4" width="260" height="28" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Stock / Inventory Report]]></text>
+		</element>
+	</pageHeader>
+	<columnHeader height="30" splitType="Stretch">
+		<element kind="staticText" uuid="a1b2c3d4-1004-4000-8000-000000000301" mode="Opaque" x="0" y="0" width="65" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[SKU]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1004-4000-8000-000000000302" mode="Opaque" x="65" y="0" width="130" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[PRODUCT NAME]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1004-4000-8000-000000000303" mode="Opaque" x="195" y="0" width="80" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[CATEGORY]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1004-4000-8000-000000000304" mode="Opaque" x="275" y="0" width="55" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[BUY]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1004-4000-8000-000000000305" mode="Opaque" x="330" y="0" width="55" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[SELL]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1004-4000-8000-000000000306" mode="Opaque" x="385" y="0" width="40" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[QTY]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1004-4000-8000-000000000307" mode="Opaque" x="425" y="0" width="68" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[VALUE]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1004-4000-8000-000000000308" mode="Opaque" x="493" y="0" width="62" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[STATUS]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="26" splitType="Stretch">
+			<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000401" x="0" y="0" width="65" height="26" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$F{sku}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000402" x="65" y="0" width="130" height="26" fontSize="8.5" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA[" " + $F{product_name}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000403" x="195" y="0" width="80" height="26" fontSize="8.5" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA[" " + $F{category_name}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000404" x="275" y="0" width="55" height="26" fontSize="8.5" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$F{buying_price}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000405" x="330" y="0" width="55" height="26" fontSize="8.5" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$F{selling_price}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000406" x="385" y="0" width="40" height="26" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$F{quantity}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000407" x="425" y="0" width="68" height="26" fontSize="8.5" bold="true" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$F{stock_value}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000408" x="493" y="0" width="62" height="26" fontSize="8.0" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$F{stock_status}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+		</band>
+	</detail>
+	<columnFooter height="12" splitType="Stretch"/>
+	<pageFooter height="46" splitType="Stretch">
+		<element kind="staticText" uuid="a1b2c3d4-1004-4000-8000-000000000501" x="177" y="8" width="200" height="32" forecolor="#E53935" fontSize="18.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[THANK YOU!]]></text>
+		</element>
+	</pageFooter>
+	<summary height="42" splitType="Stretch">
+		<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000601" mode="Opaque" x="0" y="6" width="180" height="30" backcolor="#DDF5E9" fontSize="10.0" bold="true" vTextAlign="Middle">
+			<expression><![CDATA[" Products: " + $V{REPORT_COUNT}]]></expression>
+			<box><pen lineWidth="0.75" lineColor="#006438"/></box>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000602" mode="Opaque" x="180" y="6" width="150" height="30" backcolor="#DDF5E9" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA["Units: " + ($V{SUM_UNITS} == null ? 0 : $V{SUM_UNITS})]]></expression>
+			<box><pen lineWidth="0.75" lineColor="#006438"/></box>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1004-4000-8000-000000000603" mode="Opaque" x="330" y="6" width="225" height="30" forecolor="#006438" backcolor="#DDF5E9" fontSize="10.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Total Value: " + $P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($V{SUM_VALUE} == null ? java.math.BigDecimal.ZERO : $V{SUM_VALUE}) + " "]]></expression>
+			<box><pen lineWidth="0.75" lineColor="#006438"/></box>
+		</element>
+	</summary>
+</jasperReport>
+

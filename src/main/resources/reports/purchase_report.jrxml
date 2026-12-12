@@ -1,0 +1,142 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.3 -->
+<jasperReport name="purchase_report" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a1b2c3d4-1003-4000-8000-000000000001">
+	<parameter name="STORE_NAME" class="java.lang.String">
+		<defaultValueExpression><![CDATA["DISANAYAKA STORES"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="STORE_ADDRESS" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Main Street, Disanayaka Stores"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="STORE_CONTACT" class="java.lang.String">
+		<defaultValueExpression><![CDATA["011-0000000"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DATE_RANGE" class="java.lang.String">
+		<defaultValueExpression><![CDATA["All Dates"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CURRENCY" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Rs."]]></defaultValueExpression>
+	</parameter>
+	<parameter name="FROM_DATE" class="java.sql.Date">
+		<defaultValueExpression><![CDATA[java.sql.Date.valueOf("2020-01-01")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="TO_DATE" class="java.sql.Date">
+		<defaultValueExpression><![CDATA[java.sql.Date.valueOf("2030-12-31")]]></defaultValueExpression>
+	</parameter>
+	<query language="sql"><![CDATA[
+		SELECT p.purchase_id,
+		       DATE_FORMAT(p.purchase_date, '%Y-%m-%d') AS purchase_date,
+		       s.company AS supplier_company,
+		       p.invoice_no,
+		       CAST(COALESCE(SUM(pd.quantity), 0) AS SIGNED) AS total_qty,
+		       p.total_amount
+		FROM purchases p
+		JOIN suppliers s ON p.supplier_id = s.supplier_id
+		LEFT JOIN purchase_details pd ON p.purchase_id = pd.purchase_id
+		WHERE p.purchase_date BETWEEN $P{FROM_DATE} AND $P{TO_DATE}
+		GROUP BY p.purchase_id, p.purchase_date, s.company, p.invoice_no, p.total_amount
+		ORDER BY p.purchase_date DESC, p.purchase_id DESC
+	]]></query>
+	<field name="purchase_id" class="java.lang.String"/>
+	<field name="purchase_date" class="java.lang.String"/>
+	<field name="supplier_company" class="java.lang.String"/>
+	<field name="invoice_no" class="java.lang.String"/>
+	<field name="total_qty" class="java.lang.Long"/>
+	<field name="total_amount" class="java.math.BigDecimal"/>
+	<variable name="SUM_QTY" calculation="Sum" class="java.lang.Long">
+		<expression><![CDATA[$F{total_qty}]]></expression>
+	</variable>
+	<variable name="SUM_TOTAL" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{total_amount}]]></expression>
+	</variable>
+	<background splitType="Stretch"/>
+	<title height="68" splitType="Stretch">
+		<element kind="textField" uuid="a1b2c3d4-1003-4000-8000-000000000101" x="0" y="6" width="555" height="34" forecolor="#1B8A3D" fontSize="22.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{STORE_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1003-4000-8000-000000000102" x="0" y="42" width="555" height="18" forecolor="#4A5568" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{STORE_ADDRESS} + "  |  Tel: " + $P{STORE_CONTACT}]]></expression>
+		</element>
+	</title>
+	<pageHeader height="46" splitType="Stretch">
+		<element kind="staticText" uuid="a1b2c3d4-1003-4000-8000-000000000201" x="157" y="2" width="240" height="24" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Purchase Report]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1003-4000-8000-000000000202" x="0" y="26" width="555" height="16" forecolor="#4A5568" fontSize="9.5" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA["Period: " + $P{DATE_RANGE}]]></expression>
+		</element>
+	</pageHeader>
+	<columnHeader height="30" splitType="Stretch">
+		<element kind="staticText" uuid="a1b2c3d4-1003-4000-8000-000000000301" mode="Opaque" x="0" y="0" width="75" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[PURCHASE ID]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1003-4000-8000-000000000302" mode="Opaque" x="75" y="0" width="80" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[DATE]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1003-4000-8000-000000000303" mode="Opaque" x="155" y="0" width="165" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[SUPPLIER]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1003-4000-8000-000000000304" mode="Opaque" x="320" y="0" width="85" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[INVOICE NO]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1003-4000-8000-000000000305" mode="Opaque" x="405" y="0" width="55" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[QTY]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1003-4000-8000-000000000306" mode="Opaque" x="460" y="0" width="95" height="30" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[TOTAL]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="26" splitType="Stretch">
+			<element kind="textField" uuid="a1b2c3d4-1003-4000-8000-000000000401" x="0" y="0" width="75" height="26" fontSize="9.5" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$F{purchase_id}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1003-4000-8000-000000000402" x="75" y="0" width="80" height="26" fontSize="9.5" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$F{purchase_date}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1003-4000-8000-000000000403" x="155" y="0" width="165" height="26" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA[" " + $F{supplier_company}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1003-4000-8000-000000000404" x="320" y="0" width="85" height="26" fontSize="9.5" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$F{invoice_no}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1003-4000-8000-000000000405" x="405" y="0" width="55" height="26" fontSize="9.5" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$F{total_qty}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1003-4000-8000-000000000406" x="460" y="0" width="95" height="26" fontSize="9.5" bold="true" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$F{total_amount}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+		</band>
+	</detail>
+	<columnFooter height="12" splitType="Stretch"/>
+	<pageFooter height="46" splitType="Stretch">
+		<element kind="staticText" uuid="a1b2c3d4-1003-4000-8000-000000000501" x="177" y="8" width="200" height="32" forecolor="#E53935" fontSize="18.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[THANK YOU!]]></text>
+		</element>
+	</pageFooter>
+	<summary height="42" splitType="Stretch">
+		<element kind="textField" uuid="a1b2c3d4-1003-4000-8000-000000000601" mode="Opaque" x="0" y="6" width="185" height="30" backcolor="#FFF8E1" fontSize="10.0" bold="true" vTextAlign="Middle">
+			<expression><![CDATA[" Purchases: " + $V{REPORT_COUNT}]]></expression>
+			<box><pen lineWidth="0.75" lineColor="#A66A12"/></box>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1003-4000-8000-000000000602" mode="Opaque" x="185" y="6" width="150" height="30" backcolor="#FFF8E1" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA["Total Qty: " + ($V{SUM_QTY} == null ? 0L : $V{SUM_QTY})]]></expression>
+			<box><pen lineWidth="0.75" lineColor="#A66A12"/></box>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1003-4000-8000-000000000603" mode="Opaque" x="335" y="6" width="220" height="30" forecolor="#8A5600" backcolor="#FFF8E1" fontSize="10.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Grand Total: " + $P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($V{SUM_TOTAL} == null ? java.math.BigDecimal.ZERO : $V{SUM_TOTAL}) + " "]]></expression>
+			<box><pen lineWidth="0.75" lineColor="#A66A12"/></box>
+		</element>
+	</summary>
+</jasperReport>
+

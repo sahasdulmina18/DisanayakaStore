@@ -28,6 +28,8 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import lk.ijse.disanayaka_store.db.DBConnection;
 import lk.ijse.disanayaka_store.model.Product;
 import lk.ijse.disanayaka_store.model.tables.SaleCartTbl;
+import java.util.HashMap;
+import lk.ijse.disanayaka_store.util.ReportUtil;
 
 public class SalesController implements Initializable {
 
@@ -414,8 +416,15 @@ public class SalesController implements Initializable {
         }
     }
 
-    private void showReceiptPopup(String saleId, String customerLabel, String payMethod, double subTotal, double discount, double netTotal, double paidAmount, double balanceAmount) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        private void showReceiptPopup(String saleId, String customerLabel, String payMethod,
+                                  double subTotal, double discount, double netTotal,
+                                  double paidAmount, double balanceAmount) {
+        new Alert(Alert.AlertType.INFORMATION,
+                String.format("Sale %s completed! Net Total: Rs. %,.2f", saleId, netTotal)).show();
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("SALE_ID", saleId);
+        ReportUtil.viewReportAsync("sales_receipt", params, "Invoice - " + saleId);
     }
 
     

@@ -1,0 +1,167 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.3 -->
+<jasperReport name="sales_receipt" language="java" pageWidth="420" pageHeight="595" columnWidth="380" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a1b2c3d4-1006-4000-8000-000000000001">
+	<parameter name="SALE_ID" class="java.lang.String">
+		<defaultValueExpression><![CDATA["S001"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="STORE_NAME" class="java.lang.String">
+		<defaultValueExpression><![CDATA["DISANAYAKA STORES"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="STORE_ADDRESS" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Main Street, Disanayaka Stores"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="STORE_CONTACT" class="java.lang.String">
+		<defaultValueExpression><![CDATA["011-0000000"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="RECEIPT_FOOTER" class="java.lang.String">
+		<defaultValueExpression><![CDATA["THANK YOU!"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CURRENCY" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Rs."]]></defaultValueExpression>
+	</parameter>
+	<query language="sql"><![CDATA[
+		SELECT s.sale_id,
+		       DATE_FORMAT(s.sale_date, '%Y-%m-%d %H:%i') AS sale_date,
+		       COALESCE(c.name, 'Walk-in Customer') AS customer_name,
+		       COALESCE(u.username, '-') AS cashier,
+		       s.payment_method,
+		       s.total_amount,
+		       s.discount,
+		       s.net_amount,
+		       s.paid_amount,
+		       s.balance_amount,
+		       p.product_name,
+		       sd.unit_price,
+		       sd.quantity,
+		       sd.total AS line_total
+		FROM sales s
+		JOIN sale_details sd ON s.sale_id = sd.sale_id
+		JOIN products p ON sd.product_id = p.product_id
+		LEFT JOIN customers c ON s.customer_id = c.customer_id
+		LEFT JOIN users u ON s.user_id = u.user_id
+		WHERE s.sale_id = $P{SALE_ID}
+		ORDER BY sd.sale_detail_id ASC
+	]]></query>
+	<field name="sale_id" class="java.lang.String"/>
+	<field name="sale_date" class="java.lang.String"/>
+	<field name="customer_name" class="java.lang.String"/>
+	<field name="cashier" class="java.lang.String"/>
+	<field name="payment_method" class="java.lang.String"/>
+	<field name="total_amount" class="java.math.BigDecimal"/>
+	<field name="discount" class="java.math.BigDecimal"/>
+	<field name="net_amount" class="java.math.BigDecimal"/>
+	<field name="paid_amount" class="java.math.BigDecimal"/>
+	<field name="balance_amount" class="java.math.BigDecimal"/>
+	<field name="product_name" class="java.lang.String"/>
+	<field name="unit_price" class="java.math.BigDecimal"/>
+	<field name="quantity" class="java.lang.Integer"/>
+	<field name="line_total" class="java.math.BigDecimal"/>
+	<background splitType="Stretch"/>
+	<title height="60" splitType="Stretch">
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000101" x="0" y="4" width="380" height="28" forecolor="#1B8A3D" fontSize="18.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{STORE_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000102" x="0" y="34" width="380" height="18" forecolor="#4A5568" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{STORE_ADDRESS} + "  |  Tel: " + $P{STORE_CONTACT}]]></expression>
+		</element>
+	</title>
+	<pageHeader height="76" splitType="Stretch">
+		<element kind="staticText" uuid="a1b2c3d4-1006-4000-8000-000000000201" x="90" y="0" width="200" height="22" fontSize="14.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Sales Invoice]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000202" x="0" y="24" width="190" height="16" fontSize="9.0" bold="true">
+			<expression><![CDATA["Invoice No: " + $F{sale_id}]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000203" x="190" y="24" width="190" height="16" fontSize="9.0" hTextAlign="Right">
+			<expression><![CDATA["Date: " + $F{sale_date}]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000204" x="0" y="42" width="220" height="16" fontSize="9.0">
+			<expression><![CDATA["Customer: " + $F{customer_name}]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000205" x="220" y="42" width="160" height="16" fontSize="9.0" hTextAlign="Right">
+			<expression><![CDATA["Cashier: " + $F{cashier}]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000206" x="0" y="58" width="380" height="16" fontSize="9.0">
+			<expression><![CDATA["Payment Method: " + $F{payment_method}]]></expression>
+		</element>
+	</pageHeader>
+	<columnHeader height="26" splitType="Stretch">
+		<element kind="staticText" uuid="a1b2c3d4-1006-4000-8000-000000000301" mode="Opaque" x="0" y="0" width="170" height="26" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[ITEM]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1006-4000-8000-000000000302" mode="Opaque" x="170" y="0" width="65" height="26" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[PRICE]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1006-4000-8000-000000000303" mode="Opaque" x="235" y="0" width="45" height="26" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[QTY]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1006-4000-8000-000000000304" mode="Opaque" x="280" y="0" width="100" height="26" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[TOTAL]]></text>
+			<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="24" splitType="Stretch">
+			<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000401" x="0" y="0" width="170" height="24" fontSize="9.0" vTextAlign="Middle">
+				<expression><![CDATA[" " + $F{product_name}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000402" x="170" y="0" width="65" height="24" fontSize="9.0" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$F{unit_price}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000403" x="235" y="0" width="45" height="24" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$F{quantity}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000404" x="280" y="0" width="100" height="24" fontSize="9.0" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$F{line_total}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+		</band>
+	</detail>
+	<columnFooter height="8" splitType="Stretch"/>
+	<pageFooter height="40" splitType="Stretch">
+		<element kind="staticText" uuid="a1b2c3d4-1006-4000-8000-000000000501" x="90" y="6" width="200" height="28" forecolor="#E53935" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[THANK YOU!]]></text>
+		</element>
+	</pageFooter>
+	<summary height="122" splitType="Stretch">
+		<element kind="staticText" uuid="a1b2c3d4-1006-4000-8000-000000000601" x="150" y="6" width="110" height="16" fontSize="9.0" hTextAlign="Right">
+			<text><![CDATA[Sub Total :]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000602" x="265" y="6" width="113" height="16" fontSize="9.0" hTextAlign="Right">
+			<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{total_amount})]]></expression>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1006-4000-8000-000000000603" x="150" y="24" width="110" height="16" fontSize="9.0" hTextAlign="Right">
+			<text><![CDATA[Discount :]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000604" x="265" y="24" width="113" height="16" fontSize="9.0" hTextAlign="Right">
+			<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{discount})]]></expression>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1006-4000-8000-000000000605" x="150" y="42" width="110" height="18" forecolor="#006438" fontSize="10.5" bold="true" hTextAlign="Right">
+			<text><![CDATA[NET TOTAL :]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000606" x="265" y="42" width="113" height="18" forecolor="#006438" fontSize="10.5" bold="true" hTextAlign="Right">
+			<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{net_amount})]]></expression>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1006-4000-8000-000000000607" x="150" y="62" width="110" height="16" fontSize="9.0" hTextAlign="Right">
+			<text><![CDATA[Paid Amount :]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000608" x="265" y="62" width="113" height="16" fontSize="9.0" hTextAlign="Right">
+			<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{paid_amount})]]></expression>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1006-4000-8000-000000000609" x="150" y="80" width="110" height="16" fontSize="9.0" bold="true" hTextAlign="Right">
+			<text><![CDATA[Balance :]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000610" x="265" y="80" width="113" height="16" fontSize="9.0" bold="true" hTextAlign="Right">
+			<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{balance_amount})]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1006-4000-8000-000000000611" x="0" y="100" width="380" height="18" forecolor="#4A5568" fontSize="9.0" italic="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{RECEIPT_FOOTER}]]></expression>
+		</element>
+	</summary>
+</jasperReport>
+

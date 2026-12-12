@@ -29,6 +29,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import lk.ijse.disanayaka_store.db.DBConnection;
 import lk.ijse.disanayaka_store.model.tables.ReceiptTbl;
+import java.util.HashMap;
+import lk.ijse.disanayaka_store.util.ReportUtil;
 
 public class ReceiptController implements Initializable {
 
@@ -305,6 +307,9 @@ public class ReceiptController implements Initializable {
             new Alert(Alert.AlertType.WARNING, "Select a receipt from the table to print").show();
             return;
         }
+        Map<String, Object> params = new HashMap<>();
+        params.put("RECEIPT_ID", selected.getReceiptId());
+        ReportUtil.viewReportAsync("payment_receipt", params, "Payment Receipt - " + selected.getReceiptId());
     }
 
     @FXML

@@ -39,7 +39,7 @@ import java.util.ResourceBundle;
 public class ForgotPasswordController implements Initializable {
     
     private final String SENDER_EMAIL = "sahasdulmina18@gmail.com";
-    private final String APP_PASSWORD = "your_16_char_app_password";
+    private final String APP_PASSWORD = "fztjshycwoaetjpg";
 
     @FXML
     private AnchorPane mainPane;
