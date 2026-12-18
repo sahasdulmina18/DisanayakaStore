@@ -1,4 +1,4 @@
-package lk.ijse.disanayaka_store;
+ package lk.ijse.disanayaka_store;
 
 public class AppInitializer {
     public static void main(String []args){
